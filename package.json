@@ -1,0 +1,41 @@
+{
+  "name": "cartparity",
+  "version": "0.1.0-beta.1",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "description": "Compare anonymized checkout quotes offline",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "cartparity": "./cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.mts",
+      "default": "./core.mjs"
+    },
+    "./playwright": {
+      "types": "./playwright.d.mts",
+      "default": "./playwright.mjs"
+    }
+  },
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "node build.mjs"
+  },
+  "files": [
+    "*.mjs",
+    "*.d.mts",
+    "docs",
+    "FORMAT.md",
+    "BENCHMARK.md",
+    "REPORT.md",
+    "style.css",
+    "app.js",
+    "page.html",
+    "browser.py",
+    "check.ts"
+  ]
+}

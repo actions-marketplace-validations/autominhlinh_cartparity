@@ -1,0 +1,17 @@
+export type Currency='USD'|'GBP'|'EUR'|'CAD'|'AUD'|'BRL'|'SGD'|'INR'|'JPY'|'VND'|'KRW'|'KWD'|'BHD';
+export type Field='items'|'shipping'|'fee'|'discount'|'tax'|'total';
+export type Context={market:string;buyer:string;delivery:string;promotion:string;window:string;policy:'shared';taxMode:'inclusive'|'exclusive';expectedCurrency:Currency};
+export type Line={sku:string;quantity:number};
+export type Quote={format:'quote';currency:Currency;context:Context;lines:Line[];values:Record<Field,number>};
+export type Woo={format:'woo';context:Context;items:Line[];totals:{currency_code:Currency;currency_minor_unit:number}&Record<'total_items'|'total_shipping'|'total_fees'|'total_discount'|'total_tax'|'total_price',string>};
+export type Ucp={format:'ucp';context:Context;version:'2026-08-25';status:'ready_for_complete';currency:Currency;line_items:{item:{id:string};quantity:number}[];totals:{type:'subtotal'|'fulfillment'|'fee'|'discount'|'tax'|'total';amount:number}[];noDiscount:boolean};
+export type Input=Quote|Woo|Ucp;
+type Change={field:Field;store:number;agent:number;delta:number};
+type Priced={currency:Currency;minorUnit:number;payableDelta:number;changes:Change[]};
+export type Result=({verdict:'MATCH';exitCode:0;action:'compared_fields_agree'}&Priced)|({verdict:'DIFF';exitCode:1;action:'review_changed_lines'}&Priced)|{verdict:'REVIEW';exitCode:2;reason:string;side?:'store'|'agent'|'both';field?:string;action:string};
+export function compare(store:unknown,agent:unknown):Result;
+export function decimal(text:string,currency:Currency):number;
+export function parseQuote(text:string):unknown;
+export function inspect(input:unknown):{ok:true;quote:{currency:Currency;context:Context;basket:string;values:Record<Field,number>}}|{ok:false;reason:string;field:string};
+export const amounts:readonly Field[];
+export const scales:Readonly<Record<Currency,number>>;

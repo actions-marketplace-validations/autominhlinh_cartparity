@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>CartParity • Compare checkout quotes</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#181934;--violet:#5541c9;--muted:#575e78;--edge:#dcdfea;--fog:#f3f3fb}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+.wrap{width:min(1100px,91%);margin:auto}
+header{background:white;border-bottom:1px solid var(--edge)}
+.bar,.brand,.intro,.actions,.product,.tools{display:flex;align-items:center;gap:12px}
+.bar{min-height:74px}.brand{margin-right:auto;font-size:23px;font-weight:750;letter-spacing:-1px;gap:9px}
+.offline{font-size:14px;color:var(--muted);margin-right:15px}.offline i{display:inline-block;width:8px;height:8px;background:#20835d;border-radius:100%;margin:0 4px 1px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,3.8vw,44px);line-height:1.13;letter-spacing:-.045em;font-weight:680}
+h2{font-size:20px;letter-spacing:-.45px;line-height:1.3}
+.intro{justify-content:space-between;margin:47px 0 32px}.intro p{margin-top:9px;color:var(--muted);font-size:17px}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c6c9da;border-radius:9px;padding:10px 15px}
+button,summary,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:600;white-space:nowrap}
+button:hover{background:#eceafc}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e48f0f;outline-offset:3px}
+.primary{background:var(--violet);border-color:var(--violet);color:white}.primary:hover{background:#402bad}
+.link{background:transparent;border:0;padding:5px 0;color:var(--violet);font-size:14px}.link:hover{background:none;text-decoration:underline}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+.rail h2{font-size:18px;margin:8px 0 17px}
+nav{display:grid;gap:5px}nav button{width:100%;justify-content:flex-start;border:0;background:transparent;color:#464a66;font-weight:500;padding:12px}
+nav button:before{content:"";border-radius:50%;width:10px;height:10px;border:1.5px solid #898ca3}
+nav button[aria-pressed=true]{background:#e3e0fc;font-weight:650;color:#412daa}nav button[aria-pressed=true]:before{background:var(--violet);border-color:var(--violet);box-shadow:inset 0 0 0 2px #e3e0fc}
+#choose{display:none}
+.footnote{border-top:1px solid #d5d7e7;margin-top:25px;padding:22px 6px;font-size:14px}
+.footnote p{margin:6px 0;color:var(--muted)}
+.paper{min-width:0;background:white;border:1px solid #dddfee;box-shadow:0 6px 20px #26255308;border-radius:18px;padding:22px 34px 16px}
+.product{margin-bottom:22px}.product svg{background:#efeefe;border-radius:14px;padding:3px}.product span{color:var(--muted);font-size:14px}
+#badge{margin-left:auto;background:var(--fog);font-weight:600;padding:4px 10px;border-radius:6px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:10px 9px;text-align:right;border-bottom:1px solid #ececf4}
+th{font-size:14px;color:var(--muted);font-weight:600;background:#f6f6fb}td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0;font-size:20px;font-weight:700;padding-top:17px}
+td:last-child{color:#7b8197}.up td:last-child{color:#a23814}.down td:last-child{color:#116748}
+.up td,.down td{font-weight:650}.up:not(:last-child){background:#fff4ed}.down:not(:last-child){background:#edf9f4}
+.tear{position:relative;border-top:2px dashed var(--edge);margin:14px -34px 22px}
+.tear:before,.tear:after{content:"";position:absolute;top:-11px;width:10px;height:20px;background:var(--fog);border:1px solid var(--edge)}
+.tear:before{left:-1px;border-left:0;border-radius:0 12px 12px 0}.tear:after{right:-1px;border-right:0;border-radius:12px 0 0 12px}
+#answer{display:flex;gap:15px;align-items:flex-start;border-radius:12px;background:#fff2e9;color:#89320f;padding:18px}
+#answer[data-v=MATCH]{background:#e8f8ef;color:#11593c}#answer[data-v=REVIEW]{background:#efedff;color:#44348c}
+.symbol{border:2px solid;border-radius:50%;font-weight:750;min-width:25px;text-align:center;line-height:21px}
+#why{font-size:15px;margin-top:4px}
+details{margin-top:17px}summary{font-weight:600;font-size:15px}summary span{font:12px monospace;color:var(--muted)}
+pre{font-size:14px;overflow:auto;padding:14px;background:var(--fog)}
+.tools{margin-top:14px;border-top:1px solid var(--edge);padding-top:12px;justify-content:space-between}
+footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0}
+dialog{width:min(550px,94vw);padding:0 25px 20px;border:0;border-radius:16px;color:inherit}
+dialog::backdrop{background:#11123466}dialog .bar{justify-content:space-between}#close{font-size:23px;padding:0 10px}
+dialog p{margin:10px 0;color:var(--muted)}dialog .line{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:7px;margin:7px 0}
+dialog input,dialog select{width:100%;min-width:0;padding:7px}dialog label{display:block;font-size:14px}
+dialog .primary{width:100%;margin-top:16px}#error{color:#9f3410;font-weight:600}
+.drop{border:2px dashed #aaa7ce;padding:14px;border-radius:12px;margin-top:14px}.drop.over{background:var(--fog);border-color:var(--violet)}.drop input{border:none}
+@media(max-width:950px){.intro{align-items:flex-start;flex-direction:column;margin:28px 0 23px}.layout{grid-template-columns:212px minmax(0,1fr);gap:16px}.paper{padding:18px}.tear{margin-inline:-18px}td,th{padding:10px 5px}}
+@media(max-width:780px){.layout{display:flex;flex-direction:column;gap:15px}.rail,.paper{width:100%}.rail{display:contents}.rail h2,nav,.offline{display:none}#choose{display:block;width:100%}.footnote{order:3;margin:0;padding:10px 0;border:0}.bar{min-height:60px}.intro p{font-size:15px}.paper{padding:14px}.tear{margin-inline:-14px}.product{gap:9px}.product svg{width:43px;height:43px}.product h2{font-size:17px}.product span,#badge{font-size:12px}#badge{padding:4px 6px}table{font-size:clamp(11px,3.45vw,16px)}th{font-size:inherit}td,th{padding:10px 2px}tbody tr:last-child td{font-size:1.03em}#answer{gap:9px;padding:14px}#answer h2{font-size:17px}#why{font-size:14px}.actions{gap:8px;width:100%}.actions button{flex:1;padding:10px 6px;font-size:14px}.brand{font-size:21px}.tools{gap:3px}.tools button{font-size:13px}dialog{padding-inline:14px}}
+td{overflow-wrap:anywhere}table{table-layout:fixed}td:first-child,th:first-child{width:30%}
+[hidden]{display:none!important}
+#more{width:100%;font-size:14px;margin-top:11px} @media(max-width:780px){#more{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path d="M1 6 12 1l9 4 11-4v28l-11 5-9-4-11 4Z" fill="#5741ce"/><path d="m8 14 9-3 8 3m-17 8 9-3 8 3" fill="none" stroke="white" stroke-width="3.3"/></svg>CartParity</div>
+<span class="offline"><i></i> Runs locally</span><button class="link" id="guide">How to use</button>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>Compare checkout quotes</h1><p>See what changes between your store and a shopping agent.</p></div>
+<div class="actions"><button id="edit">Enter amounts</button><button id="import" class="primary"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13V2m-5 5 5-5 5 5M2 12v5h16v-5"/></svg>Import JSON</button></div></div>
+<div class="layout">
+<section class="rail" aria-label="Sample quotes">
+<h2>Try an example</h2><nav aria-label="Examples"></nav><select id="more" aria-label="More scenarios"></select><select id="choose" aria-label="Example"></select>
+<div class="footnote"><strong>Using your own data?</strong><p>Use anonymous figures only. Files stay in this tab. Reload to clear them.</p><button class="link" id="sample">Download sample files</button></div>
+</section>
+<section class="paper" aria-label="Comparison">
+<div class="product">
+<svg id="mug" width="68" height="68" viewBox="0 0 76 76" aria-hidden="true"><ellipse cx="37" cy="61" rx="30" ry="6" fill="#d8d6fb"/><path d="M48 25Q73 18 66 40Q63 50 47 49" fill="none" stroke="#2a3da0" stroke-width="7"/><path d="M10 20Q10 54 18 59Q31 67 47 58Q54 54 54 20" fill="#384cd1"/><path d="M17 26Q16 48 23 56" fill="none" stroke="#899cff" stroke-width="5" stroke-linecap="round"/><ellipse cx="32" cy="20" rx="22" ry="9" fill="#c5d0ff" stroke="#5165de" stroke-width="3"/><ellipse cx="32" cy="22" rx="17" ry="5" fill="#23316f"/><path d="M31 41h12m-6-6v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+<div><h2 id="basket"></h2><span id="meta"></span></div><span id="badge"></span>
+</div>
+<table><thead><tr><th>Breakdown</th><th>Store</th><th>Agent</th><th>Change</th></tr></thead><tbody></tbody></table>
+<div class="tear"></div>
+<div id="answer" role="status"><div class="symbol"></div><div><h2 id="verdict"></h2><p id="why"></p></div></div>
+<details><summary>Agent result <span>JSON</span></summary><pre></pre></details>
+<div class="tools"><button id="report" class="link">Download result</button><button id="reset" class="link">Reset example</button></div>
+</section>
+</div>
+<footer>CartParity beta &nbsp; / &nbsp; Quotes only. No orders or payments.</footer>
+</main>
+<dialog id="panel" aria-labelledby="heading"><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div><p id="error" role="alert"></p></dialog>
+<script type="module">// Integer minor units only. Nothing from a quote is executed or sent anywhere.
+const scales = Object.freeze({USD:2, GBP:2, EUR:2, CAD:2, AUD:2, BRL:2, SGD:2, INR:2, JPY:0, VND:0, KRW:0, KWD:3, BHD:3});
+const amounts = Object.freeze(['items','shipping','fee','discount','tax','total']);
+const contextKeys = ['market','buyer','delivery','promotion','window','policy','taxMode','expectedCurrency'];
+const limit = 1_000_000_000_000;
+const fail = (reason, field) => {throw {reason,field}};
+function exact(obj,keys,field) {
+  if (!obj || typeof obj!=='object' || Array.isArray(obj) ||
+      Object.keys(obj).length!==keys.length || !keys.every(k=>Object.hasOwn(obj,k)))
+    fail('shape',field);
+}
+function units(v,field) {
+  if (!Number.isSafeInteger(v) || v<0 || v>limit) fail('amount',field);
+  return v;
+}
+function token(x,key) {
+  if(typeof x!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$/.test(x)||
+     /^(unknown|undefined|null|pending|n-a|unset|tbd)$/i.test(x)) fail('context',key);
+  return x;
+}
+// Reject duplicate keys and non-integer numeric literals before JSON.parse can round them.
+function parseQuote(text) {
+  if(typeof text!=='string'||text.length>65536) fail('file','input');
+  const stack=[];
+  for(const [word] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g)){
+    if(word==='{'||word==='['){
+      if(stack.length>=12) fail('file','depth');
+      stack.push(new Set());
+    }else if(word==='}'||word===']') stack.pop();
+    else if(word.endsWith(':')){
+      const k=JSON.parse(word.slice(0,-1)), seen=stack.at(-1);
+      if(!seen||seen.has(k)) fail('duplicate','input');
+      seen.add(k);
+    }else if(!word.startsWith('"')&&!/^-?\d{1,13}$/.test(word)) fail('amount','input');
+  }
+  return JSON.parse(text);
+}
+function basket(lines,format){
+  if(!Array.isArray(lines)||!lines.length||lines.length>100) fail('basket','lines');
+  if(Object.keys(lines).length!==lines.length) fail('basket','lines');
+  const seen=new Set();
+  return lines.map(x=>{
+    const ucp=format==='ucp';
+    exact(x,[ucp?'item':'sku','quantity'],'lines');
+    if(ucp) exact(x.item,['id'],'item');
+    const sku=token(ucp?x.item.id:x.sku,'sku');
+    if(seen.has(sku)||!Number.isSafeInteger(x.quantity)||x.quantity<1||x.quantity>10000) fail('basket','lines');
+    seen.add(sku);
+    return sku+'*'+x.quantity;
+  }).sort().join('|');
+}
+function woo(q){
+  exact(q,['format','context','items','totals'],'woo');
+  const t=q.totals, fields=['total_items','total_shipping','total_fees','total_discount','total_tax','total_price'];
+  exact(t,['currency_code','currency_minor_unit',...fields],'totals');
+  if(typeof t.currency_code!=='string'||q.context.taxMode!=='exclusive'||t.currency_minor_unit!==scales[t.currency_code]) fail('scale','currency');
+  const values=fields.map((key,i)=>{
+    if(typeof t[key]!=='string'||!/^(0|[1-9]\d{0,12})$/.test(t[key])) fail('amount',amounts[i]);
+    return [amounts[i],Number(t[key])];
+  });
+  return {currency:t.currency_code,lines:q.items,values:Object.fromEntries(values)};
+}
+function ucp(q){
+  exact(q,['format','context','version','status','currency','line_items','totals','noDiscount'],'ucp');
+  if(q.version!=='2026-08-25'||q.status!=='ready_for_complete'||typeof q.noDiscount!=='boolean') fail('version','ucp');
+  if(!Array.isArray(q.totals)||q.totals.length>6) fail('shape','totals');
+  const map={subtotal:'items',fulfillment:'shipping',fee:'fee',tax:'tax',discount:'discount',total:'total'};
+  const values=q.noDiscount?{discount:0}:{};
+  for(const line of q.totals){
+    exact(line,['type','amount'],'totals');
+    if(typeof line.type!=='string'||!Object.hasOwn(map,line.type)) fail('unsupported','totals');
+    const k=map[line.type];
+    if(Object.hasOwn(values,k)) fail('duplicate',k);
+    if(k==='discount'&&(!Number.isSafeInteger(line.amount)||line.amount>=0)) fail('amount',k);
+    values[k]=k==='discount'?-line.amount:line.amount;
+  }
+  return {currency:q.currency,lines:q.line_items,values};
+}
+function normalize(q){
+  const c=q?.context;
+  exact(c,contextKeys,'context');
+  for(const k of contextKeys) token(c[k],k);
+  if(!['inclusive','exclusive'].includes(c.taxMode)||c.policy!=='shared') fail('policy','context');
+  let data;
+  if(q.format==='woo') data=woo(q);
+  else if(q.format==='ucp') data=ucp(q);
+  else {
+    exact(q,['format','context','currency','lines','values'],'quote');
+    if(q.format!=='quote') fail('unsupported','format');
+    data=q;
+  }
+  const {currency,lines,values:v}=data;
+  if(currency!==c.expectedCurrency||!Object.hasOwn(scales,currency)) fail('currency','currency');
+  exact(v,amounts,'values');
+  for(const k of amounts) units(v[k],k);
+  const gross=v.items+v.shipping+v.fee-v.discount;
+  if(gross<0||gross+(c.taxMode==='exclusive'?v.tax:0)!==v.total||
+    (c.taxMode==='inclusive'&&v.tax>gross)) fail('balance','total');
+  return {context:c,currency,basket:basket(lines,q.format),values:v};
+}
+function inspect(q){
+  try { return {ok:true,quote:normalize(q)} }
+  catch(e) { return {ok:false,reason:e?.reason||'invalid',field:e?.field||'quote'} }
+}
+function compare(store,agent){
+  const review=(side,reason,field)=>({verdict:'REVIEW',exitCode:2,side,reason,field,action:'request_comparable_quotes'});
+  const a=inspect(store), b=inspect(agent);
+  if(!a.ok) return review('store',a.reason,a.field);
+  if(!b.ok) return review('agent',b.reason,b.field);
+  const x=a.quote,y=b.quote;
+  if(x.basket!==y.basket) return review('both','different','basket');
+  for(const k of contextKeys) if(x.context[k]!==y.context[k]) return review('both','different',k);
+  const changes=amounts.filter(k=>x.values[k]!==y.values[k]).map(field=>({
+    field,store:x.values[field],agent:y.values[field],delta:y.values[field]-x.values[field]
+  }));
+  return {verdict:changes.length?'DIFF':'MATCH',exitCode:changes.length?1:0,
+    currency:x.currency,minorUnit:scales[x.currency],payableDelta:y.values.total-x.values.total,changes,
+    action:changes.length?'review_changed_lines':'compared_fields_agree'};
+}
+function decimal(text,currency){
+  const d=scales[currency];
+  if(!Object.hasOwn(scales,currency)||typeof text!=='string'||text.length>18||
+     !/^\d+(?:\.\d+)?$/.test(text)) fail('amount','decimal');
+  const [whole,part='']=text.split('.');
+  if(part.length>d) fail('scale','decimal');
+  return units(Number(whole+part.padEnd(d,'0')),'decimal');
+}
+
+function examples(){
+  const base={format:'quote',currency:'USD',lines:[{sku:'mug-blue',quantity:1}],
+    context:{market:'US-OR',buyer:'guest',delivery:'ground',promotion:'eligible',window:'slot-1',policy:'shared',taxMode:'exclusive',expectedCurrency:'USD'},
+    values:{items:1000,shipping:300,fee:0,discount:0,tax:0,total:1300}};
+  const mod=(q,values={},context={})=>({...q,values:{...q.values,...values},context:{...q.context,...context}});
+  const jp={...mod(base,{discount:1,total:1299},{market:'JP',expectedCurrency:'JPY'}),currency:'JPY'};
+  const vn={...mod(base,{items:110000,shipping:20000,tax:10000,total:130000},
+    {market:'VN',expectedCurrency:'VND',taxMode:'inclusive'}),currency:'VND'};
+  const br={...mod(base,{items:93166,shipping:0,fee:4516,total:97682},{market:'BR',expectedCurrency:'BRL'}),currency:'BRL'};
+  return [
+    ['Extra service fee',base,mod(base,{fee:500,total:1800}),'DIFF'],
+    ['Hidden by a discount',base,mod(base,{fee:500,discount:500}),'DIFF'],
+    ['Different delivery',base,mod(base,{shipping:800,total:1800},{delivery:'express'}),'REVIEW'],
+    ['Missing tax',base,mod(base,{tax:null}),'REVIEW'],
+    ['One yen missing',jp,mod(jp,{discount:0,total:1300}),'DIFF'],
+    ['Identical quotes',base,base,'MATCH'],
+    ['Fee omitted',br,mod(br,{fee:0,total:93166}),'DIFF'],
+    ['Fee included',br,br,'MATCH'],
+    ['Incomplete breakdown',br,mod(br,{fee:null}),'REVIEW'],
+    ['Credit retained',jp,jp,'MATCH'],
+    ['Credit unknown',jp,mod(jp,{discount:null}),'REVIEW'],
+    ['Included tax changed',vn,mod(vn,{tax:9000}),'DIFF'],
+    ['Included tax agrees',vn,vn,'MATCH'],
+    ['Tax counted twice',vn,mod(vn,{total:140000}),'REVIEW']
+  ].map(([label,store,agent,expected])=>({label,store:structuredClone(store),agent:structuredClone(agent),expected}));
+}
+function pair(){
+  const {store:a,agent:b}=examples()[1];
+  return [
+    {format:'woo',context:a.context,items:a.lines,totals:{currency_code:'USD',currency_minor_unit:2,
+      total_items:'1000',total_shipping:'300',total_fees:'0',total_discount:'0',total_tax:'0',total_price:'1300'}},
+    {format:'ucp',context:b.context,version:'2026-08-25',status:'ready_for_complete',currency:'USD',
+      line_items:[{item:{id:'mug-blue'},quantity:1}],noDiscount:false,
+      totals:[{type:'subtotal',amount:1000},{type:'fulfillment',amount:300},{type:'fee',amount:500},
+        {type:'discount',amount:-500},{type:'tax',amount:0},{type:'total',amount:1300}]}
+  ];
+}
+
+const $=s=>document.querySelector(s);
+const names=['Items','Shipping','Service fee','Discount','Tax','Payable'];
+const data=examples();
+let inputs,result,active=0;
+const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+function save(name,obj){
+  const link=node('a','');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)+'\n'],{type:'application/json'}));
+  link.download=name+'.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+const money=(n,c)=>new Intl.NumberFormat('en-US',{style:'currency',currency:c,minimumFractionDigits:scales[c],maximumFractionDigits:scales[c]}).format(n/10**scales[c]);
+function render(a,b,origin){
+  inputs=[a,b];result=compare(a,b);
+  const r=result, example=origin==='Example',valid=r.verdict!=='REVIEW';
+  const pair=inputs.map(q=>inspect(q).quote);
+  $('#badge').textContent=origin;
+  $('#mug').style.display=example?'':'none';
+  $('#basket').textContent=example?'Blue mug × 1':origin==='Manual'?'Entered amounts':'Imported quotes';
+  $('#meta').textContent=example?a.currency+' · Guest · '+(active===2?'Two delivery methods':'Ground shipping'):valid?r.currency+' · '+(a.context.taxMode==='inclusive'?'Tax included':'Tax added separately'):'Comparison paused';
+  $('#choose').value=example?String(active):'';
+  $('#more').value=example&&active>=6?String(active):'';
+  document.querySelectorAll('nav button').forEach((btn,i)=>btn.setAttribute('aria-pressed',example&&active===i));
+  const body=$('tbody');body.replaceChildren();
+  amounts.forEach((k,i)=>{
+    const tr=body.insertRow(),sign=k==='discount'?-1:1;
+    tr.insertCell().textContent=names[i]+(k==='tax'&&a.context?.taxMode==='inclusive'?' (incl.)':'');
+    for(let j=0;j<2;j++){
+      const v=pair[j]?.values[k]??(example?inputs[j].values[k]:null);
+      tr.insertCell().textContent=v==null?'—':money(v?sign*v:0,pair[j]?.currency??inputs[j].currency);
+    }
+    const diff=valid?sign*(pair[1].values[k]-pair[0].values[k]):0;
+    tr.insertCell().textContent=diff?(diff>0?'+':'−')+money(Math.abs(diff),r.currency):'—';
+    if(diff)tr.className=diff>0?'up':'down';
+  });
+  $('#answer').dataset.v=r.verdict;
+  $('.symbol').textContent={MATCH:'✓',REVIEW:'?',DIFF:'!'}[r.verdict];
+  let title,why;
+  if(!valid){
+    title='Check the quotes first';
+    const side={agent:'agent',store:'store',both:'two'}[r.side];
+    why=r.reason==='different'?'The two quotes differ in '+r.field+'. Use the same conditions before comparing.':
+      r.reason==='balance'?'The '+side+' total does not add up. Check discounts and whether tax is included.':
+      'Check the '+side+' quote ('+r.field+'). Supply a complete amount and matching context. Unknown values cannot be treated as zero.';
+    if(example&&active===2) why='The store uses ground shipping and the agent uses express. Choose the same service first.';
+    if(example&&active===3) why='The agent left tax blank. Ask for a tax amount before comparing totals.';
+  }else if(r.verdict==='MATCH'){
+    title='These quotes match';why='All six amounts agree under the supplied conditions. Check the order before paying.';
+  }else{
+    title=r.payableDelta?'The agent quotes '+money(Math.abs(r.payableDelta),r.currency)+(r.payableDelta>0?' more':' less'):'Same total, different breakdown';
+    const list=r.changes.filter(x=>x.field!=='total').map(x=>names[amounts.indexOf(x.field)]+' '+(x.delta>0?'increased':'decreased')+' by '+money(Math.abs(x.delta),r.currency)+'.');
+    why=list.join(' ')+' Check the pricing rules before proceeding.';
+  }
+  $('#verdict').textContent=title;$('#why').textContent=why;
+  $('pre').textContent=JSON.stringify(r,null,2);
+}
+function sample(i){active=i;render(data[i].store,data[i].agent,'Example')}
+$('#choose').add(new Option('Try an example','',false,false));$('#choose').options[0].disabled=true;
+$('#more').add(new Option('More scenarios',''));$('#more').options[0].disabled=true;
+$('#more').onchange=e=>sample(+e.target.value);
+data.forEach(({label},i)=>{
+  if(i>=6)$('#more').add(new Option(label,String(i)));
+  if(i<6){const b=node('button',label);b.onclick=()=>sample(i);$('nav').append(b)}
+  $('#choose').add(new Option(label,String(i)));
+});
+$('#choose').onchange=e=>sample(+e.target.value);
+$('#reset').onclick=()=>sample(0);
+$('#report').onclick=()=>save('comparison',result);
+const panel=$('#panel'),content=$('#content');
+function modal(title){
+  content.replaceChildren();$('#heading').textContent=title;$('#error').textContent='';
+  panel.showModal();
+}
+function action(text,fn,primary=false){
+  const b=node('button',text);b.onclick=fn;b.className=primary?'primary':'link';content.append(b);
+}
+function samples(){
+  const [store,agent]=pair();
+  for(const [k,q] of [['store',store],['agent',agent]]){
+    action('Save '+k+'.json',()=>save(k,q));content.append(node('br',''));
+  }
+}
+$('#sample').onclick=()=>{modal('Try a pair of files');content.append(node('p','Save both files. Choose Import JSON and drop each file on its matching side. Look for a fee offset by a discount.'));samples()};
+$('#guide').onclick=()=>{
+  modal('How to compare quotes');
+  for(const text of ['Try Hidden by a discount. Both totals agree, but two lines changed. Open Agent result to see exactly which ones.',
+    'For your own comparison, use Enter amounts. Make sure both quotes have the same products, quantities, delivery, tax region, offers and time window.',
+    'For JSON, use the stripped examples below. Complete shop exports contain private data and are rejected. Files must be UTF-8 and at most 64 KiB each.',
+    'A difference calls for a pricing check. A review means evidence is missing or the conditions differ. A match only covers the supplied lines. No result approves payment.'])content.append(node('p',text));
+  samples();
+};
+function close(){panel.close();content.replaceChildren()}
+$('#close').onclick=close;
+panel.addEventListener('cancel',()=>content.replaceChildren());
+$('#edit').onclick=()=>{
+  modal('Enter amounts');
+  content.innerHTML='<p>Use the printed totals. Enter discounts as positive amounts and zero only when confirmed.</p><div class="line"><label for="currency">Currency</label><select id="currency"></select><select id="tax" aria-label="Tax treatment"><option value="exclusive">Add tax</option><option value="inclusive">Tax included</option></select></div><div class="line"><b>Amount</b><b>Store</b><b>Agent</b></div>';
+  Object.keys(scales).forEach(c=>$('#currency').add(new Option(c,c)));
+  const previous=result.verdict==='REVIEW'?[null,null]:inputs.map(x=>inspect(x).quote);
+  if(previous.every(Boolean)&&previous[0].currency===previous[1].currency){
+    $('#currency').value=previous[0].currency;$('#tax').value=previous[0].context.taxMode;
+  }
+  amounts.forEach((k,i)=>{
+    const line=node('div','');line.className='line';line.append(node('span',names[i]));
+    for(let j=0;j<2;j++){
+      const f=node('input','');f.id=k+j;f.inputMode='decimal';f.autocomplete='off';
+      f.setAttribute('aria-label',(j?'Agent ':'Store ')+names[i]);
+      const old=previous[j];
+      if(old&&old.currency===$('#currency').value)f.value=(old.values[k]/10**scales[old.currency]).toFixed(scales[old.currency]);
+      line.append(f);
+    }
+    content.append(line);
+  });
+  function clear(){content.querySelectorAll('.line input').forEach(el=>el.value='');$('#same').checked=false}
+  $('#currency').onchange=clear;
+  $('#tax').onchange=()=>{$('#same').checked=false};
+  action('Clear amounts',clear);
+  const label=node('label','');label.innerHTML='<input id="same" type="checkbox" style="width:auto"> Same basket, buyer, delivery, market, time and offer rules.';content.append(label);
+  action('Compare amounts',()=>{
+    if(!$('#same').checked){$('#error').textContent='Confirm matching conditions or request new quotes.';return}
+    const c=$('#currency').value;
+    let field;
+    try{
+      const pair=[0,1].map(j=>{
+        const q=structuredClone(data[0].store);
+        q.currency=q.context.expectedCurrency=c;q.lines[0].sku='manual';
+        q.context.taxMode=$('#tax').value;
+        for(const k of amounts){field=$('#'+k+j);q.values[k]=decimal(field.value.trim(),c)}
+        return q;
+      });
+      for(const q of pair)if(!inspect(q).ok){
+        $('#error').textContent=(q===pair[0]?'Store':'Agent')+' total does not add up. Check tax and discount.';return
+      }
+      close();render(...pair,'Manual');
+    }catch{$('#error').textContent='Use non-negative amounts with up to '+scales[c]+' decimal places.';field.focus()}
+  },true);
+};
+$('#import').onclick=()=>{
+  modal('Import two quotes');
+  content.append(node('p','Drop one anonymous JSON file per side or choose a file. Use the sample format. Each file can be up to 64 KiB.'));
+  const files=[];
+  for(const side of ['Store','Agent']){
+    const j=files.length;files.push(null);
+    const box=node('label',side+' quote'),input=node('input',''),status=node('span','');
+    input.type='file';input.accept='.json';box.className='drop';box.append(input,status);content.append(box);
+    function set(list){
+      files[j]=null;status.textContent='';$('#error').textContent='';
+      if(list.length!==1||!list[0].size||list[0].size>65536){status.textContent='Choose one non-empty file up to 64 KiB.';return}
+      files[j]=list[0];status.textContent='Ready to check';
+    }
+    input.onchange=()=>set(input.files);
+    box.ondragover=e=>{e.preventDefault();box.classList.add('over')};
+    box.ondragleave=()=>box.classList.remove('over');
+    box.ondrop=e=>{e.preventDefault();box.classList.remove('over');input.value='';set(e.dataTransfer.files)};
+  }
+  action('Compare files',async e=>{
+    const button=e.currentTarget;
+    if(!files.every(Boolean)){$('#error').textContent='Choose both files first.';return}
+    button.disabled=true;
+    const pending=[...files];
+    try{
+      const qs=await Promise.all(pending.map(async f=>parseQuote(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()))));
+      if(!button.isConnected||pending.some((f,j)=>f!==files[j]))return;
+      if(!qs.every(x=>x&&typeof x==='object'))throw Error();
+      close();render(...qs,'Files');
+    }catch{if(button.isConnected)$('#error').textContent='Check both files. Use valid JSON with unique keys and whole minor units.'}
+    finally{button.disabled=false}
+  },true);
+  samples();
+};
+for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preventDefault());
+sample(0);
+</script></body></html>

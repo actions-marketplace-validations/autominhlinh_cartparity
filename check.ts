@@ -1,0 +1,11 @@
+import {parseQuote,compare,decimal,type Input,type Result} from 'cartparity';
+import {compareLocators} from 'cartparity/playwright';
+export function readPair(store: Input,agent: string): Result {
+  const result=compare(store,parseQuote(agent));
+  if(result.verdict==='DIFF')result.changes.map(c=>c.delta);
+  return result;
+}
+export const fromPage=compareLocators;
+decimal('1','JPY');
+// @ts-expect-error Unsupported code must be rejected at compile time.
+decimal('1','XYZ');
